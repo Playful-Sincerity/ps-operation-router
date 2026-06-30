@@ -5,6 +5,9 @@ events): let the model decide *whether* a turn deserves a careful multi-step pro
 does, force that process deterministically — ground, verify, externalize — without the model being
 able to skip a step in a moment of momentum.
 
+> **Prefer a visual walkthrough?** Open [`index.html`](index.html) — a single self-contained page
+> that explains the whole pattern with a flow diagram (or serve it via GitHub Pages).
+
 > **Honest framing:** this is a working pattern extracted from a personal Claude Code setup, not a
 > packaged product. It's ~250 lines of bash and seven small JSON files. It works and it's tested,
 > but you should read it before you wire it into your own system. Everything runs on plain `bash`
@@ -219,6 +222,7 @@ from inside this repo and from `$HOME/.claude/` once installed.
 ## Files
 
 ```
+index.html                   a self-contained visual explainer of the whole pattern
 engine/route-from-plan.sh    the engine — one Stop hook, route + drain
 engine/attn-enqueue.sh       the enqueue API — writes one ordered step file
 engine/inject-ask.sh         the routing ask — UserPromptSubmit inject + chain-depth reset

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Operation Router — deterministic agent flows, gated by the model</title>
+<style>
+  :root{
+    --bg:#0c0d10; --panel:#14161b; --panel2:#1a1d24; --line:#262a33;
+    --ink:#e8eaed; --dim:#9aa0ab; --faint:#6b7280;
+    --accent:#7c9cff; --accent2:#5ee0c0; --warn:#f0b866; --go:#7ee08a;
+    --mono:"SF Mono",ui-monospace,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code{font-family:var(--mono);font-size:.88em;background:var(--panel2);
+    padding:.12em .4em;border-radius:5px;border:1px solid var(--line);color:#d7dbe6}
+  h1,h2,h3{line-height:1.25;font-weight:650;letter-spacing:-.01em}
+  h2{margin-top:3.2rem;font-size:1.5rem}
+  h2 .n{color:var(--faint);font-family:var(--mono);font-size:.95rem;margin-right:.6rem}
+  h3{font-size:1.08rem;margin-top:2rem;color:#dfe3ea}
+  p{color:#cfd3db}
+  .dim{color:var(--dim)}
+
+  header{padding:88px 0 8px;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:.78rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--accent2);margin-bottom:18px}
+  header h1{font-size:2.5rem;margin:0 0 18px;letter-spacing:-.02em}
+  header .lede{font-size:1.18rem;color:var(--dim);max-width:680px}
+  .tags{margin:28px 0 64px;display:flex;gap:8px;flex-wrap:wrap}
+  .tag{font-family:var(--mono);font-size:.74rem;color:var(--dim);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--panel)}
+
+  .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);
+    border-radius:8px;padding:16px 20px;margin:26px 0;color:var(--dim);font-size:.96rem}
+  .note b{color:var(--ink)}
+
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:18px 20px;overflow:auto;font-family:var(--mono);font-size:.84rem;
+    line-height:1.6;color:#d7dbe6;margin:22px 0}
+  pre .c{color:var(--faint)}
+  pre .k{color:var(--accent)}
+  pre .s{color:var(--accent2)}
+
+  /* two-move cards */
+  .moves{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:26px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px}
+  .card .step{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:8px}
+  .card h3{margin:0 0 10px;font-size:1.05rem}
+  .card p{margin:0;font-size:.95rem;color:var(--dim)}
+
+  /* flow diagram */
+  .flow{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:26px 22px;margin:28px 0}
+  .flow .declare{font-family:var(--mono);font-size:.85rem;text-align:center;color:var(--accent2);
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:6px}
+  .arrow{text-align:center;color:var(--faint);font-size:1.1rem;line-height:1}
+  .pipe{display:flex;flex-direction:column;gap:7px;margin:6px 0}
+  .row{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:14px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:11px 14px}
+  .row .ord{font-family:var(--mono);font-size:.8rem;color:var(--faint);text-align:right}
+  .row .body{font-size:.92rem}
+  .row .body b{font-family:var(--mono);font-size:.86rem;letter-spacing:.02em}
+  .row.go{border-color:#2f4a36}.row.go .body b{color:var(--go)}
+  .row.prep{border-color:#2c3554}.row.prep .body b{color:var(--accent)}
+  .row.tail .body b{color:var(--accent2)}
+  .tier-brace{display:flex;align-items:center;gap:10px;margin:4px 0 4px 68px;
+    color:var(--faint);font-family:var(--mono);font-size:.74rem}
+  .release{text-align:center;color:var(--dim);font-size:.9rem;margin-top:10px;font-style:italic}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
+  .fact{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  .fact .num{font-family:var(--mono);color:var(--accent);font-size:1.3rem;font-weight:700}
+  .fact p{font-size:.93rem;color:var(--dim);margin:.5rem 0 0}
+
+  ul.clean{list-style:none;padding:0;margin:22px 0}
+  ul.clean li{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;margin-bottom:10px;color:var(--dim);font-size:.95rem}
+  ul.clean li b{color:var(--ink)}
+
+  footer{margin:72px 0 60px;padding-top:26px;border-top:1px solid var(--line);
+    color:var(--faint);font-size:.86rem}
+  footer a{color:var(--dim)}
+
+  @media (max-width:620px){
+    .moves,.grid2{grid-template-columns:1fr}
+    header h1{font-size:2rem}
+    .row{grid-template-columns:46px 1fr;gap:10px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Operation Router</div>
+    <h1>Make an LLM agent follow a deterministic flow&nbsp;— but only when it&rsquo;s worth it.</h1>
+    <p class="lede">The model decides <em>whether</em> a turn deserves a careful, multi-step process.
+    When it does, the harness forces that process &mdash; ground, verify, externalize &mdash; one step
+    at a time, with no way to skip ahead. Easy turns stay free.</p>
+    <div class="tags">
+      <span class="tag">~250 lines of bash</span>
+      <span class="tag">+ jq</span>
+      <span class="tag">2 hooks</span>
+      <span class="tag">7 example operations</span>
+      <span class="tag">no dependencies</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <h2><span class="n">01</span>The problem</h2>
+    <p>An LLM agent is probabilistic. On an easy question it should just answer. On a hard task &mdash;
+    a real code change, a piece of research, a message that must not contain a fabrication &mdash; you
+    want it to do the boring, reliable things first: read the relevant files, verify the edit actually
+    runs, save what matters, log what happened.</p>
+    <p>But &ldquo;remember to verify&rdquo; as a system-prompt instruction is exactly the kind of thing
+    a model drops under momentum. Soft reminders get ignored; hard-coding a process for <em>every</em>
+    turn makes trivial questions slow and expensive.</p>
+    <p>The router splits the decision from the execution. <b>The model decides (probabilistically)
+    whether a turn warrants a process. The harness executes that process (deterministically) once
+    chosen.</b> Easy turns stay free; earned turns get a flow that can&rsquo;t be skipped.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>The mechanism</h2>
+    <p>Two hooks, two moves.</p>
+    <div class="moves">
+      <div class="card">
+        <div class="step">on every user prompt</div>
+        <h3>Declare &amp; wait</h3>
+        <p>A <code>UserPromptSubmit</code> hook injects a short ask: <em>trivial &rarr; just answer;
+        non-trivial &rarr; declare an operation and end your turn.</em> To declare, the model emits one
+        line and stops &mdash; it does <em>not</em> start the work.</p>
+      </div>
+      <div class="card">
+        <div class="step">on every stop</div>
+        <h3>Route &amp; drain</h3>
+        <p>A <code>Stop</code> hook reads that last message. Found a plan + empty queue &rarr; it
+        <b>routes</b>: enqueues the operation&rsquo;s forced steps. Every Stop after, it <b>drains</b>
+        one &mdash; returning <code>decision:block</code>, which forces another turn.</p>
+      </div>
+    </div>
+    <p>The declaration is one line:</p>
+    <pre><span class="k">OPERATION-PLAN:</span> operation=<span class="s">code</span> tier=<span class="s">2</span></pre>
+    <p class="dim">Probabilistic decide, deterministic follow. The model chose to run <code>code tier=2</code>;
+    the harness now walks it through the whole flow and it cannot stop early.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>The two harness facts it rests on</h2>
+    <p>This pattern is only safe because of two specifics of the Stop-hook contract:</p>
+    <div class="grid2">
+      <div class="fact">
+        <div class="num">01</div>
+        <p>The Stop payload carries the model&rsquo;s last message (<code>last_assistant_message</code>).
+        The router reads the declaration straight from stdin &mdash; <b>no race</b> against a transcript
+        file still being written.</p>
+      </div>
+      <div class="fact">
+        <div class="num">02</div>
+        <p>Multiple Stop hooks run <b>concurrently</b>. So route and drain must be the <b>same hook</b> &mdash;
+        otherwise enqueue and drain would race over the queue. One process does both, in one pass.</p>
+      </div>
+    </div>
+    <p class="dim">Only the Stop family can <em>force</em> an extra turn. Other events can only
+    <em>inject context</em>. That&rsquo;s why the ask is an inject and the engine is a Stop hook.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>The flow</h2>
+    <p>Every routed operation is wrapped in a universal scaffold. Tier&nbsp;1 is trivial (just a GO so the
+    model proceeds); tiers&nbsp;2&ndash;3 add the operation&rsquo;s own prep steps and the externalization tail.</p>
+    <div class="flow">
+      <div class="declare">OPERATION-PLAN: operation=X tier=N &nbsp;&middot;&nbsp; model declares, ends turn</div>
+      <div class="arrow">&darr;</div>
+      <div class="pipe">
+        <div class="row prep"><div class="ord">00</div><div class="body"><b>PREPARE</b> &mdash; load tooling / context, set intent (always first)</div></div>
+        <div class="row prep"><div class="ord">01&hellip;</div><div class="body"><b>&lt;op prep&gt;</b> &mdash; the operation&rsquo;s own forced steps (from <code>X.json</code>)</div></div>
+        <div class="row go"><div class="ord">80</div><div class="body"><b>GO</b> &mdash; do the actual work</div></div>
+        <div class="row tail"><div class="ord">85</div><div class="body"><b>EXTERNALIZE</b> &mdash; save files / update links</div></div>
+        <div class="row tail"><div class="ord">90</div><div class="body"><b>CHRONICLE</b> &mdash; log what / why / what it means</div></div>
+        <div class="row tail"><div class="ord">92</div><div class="body"><b>COORDINATE</b> &mdash; tell peers, if multi-session</div></div>
+        <div class="row tail"><div class="ord">95</div><div class="body"><b>PENDING-WORK</b> &mdash; deferred request? re-declare it here</div></div>
+      </div>
+      <div class="tier-brace">&#8627; steps 85&ndash;95 added only for tier &ge; 2</div>
+      <div class="release">queue empty + no new plan &rarr; release (the turn really ends)</div>
+    </div>
+    <p>Each step is one forced turn. <code>PENDING-WORK</code> is what lets one operation
+    <b>chain</b> into another &mdash; if the model set a request aside mid-flow, it re-declares it here,
+    and the engine routes it next.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>An operation is one JSON file</h2>
+    <p>The engine reads <code>operations/&lt;declared&gt;.json</code> only when that operation is
+    declared &mdash; so adding operations costs nothing until used.</p>
+    <pre>{
+  <span class="k">"operation"</span>: <span class="s">"code"</span>,
+  <span class="k">"description"</span>: <span class="s">"What it's for; what its oracle (deterministic check) is."</span>,
+  <span class="k">"loadouts"</span>: [<span class="s">"backend-service"</span>, <span class="s">"frontend-build"</span>],  <span class="c">// ["*"] = always offered</span>
+  <span class="k">"oracle"</span>: <span class="s">"test | typecheck | lint"</span>,            <span class="c">// the check the verify step runs</span>
+  <span class="k">"tiers"</span>: {
+    <span class="k">"1"</span>: [],                                  <span class="c">// trivial — just a GO</span>
+    <span class="k">"2"</span>: [ { <span class="k">"name"</span>:<span class="s">"verify-edit"</span>, <span class="k">"prompt"</span>:<span class="s">"VERIFY-EDIT (forced step) — …"</span> } ],
+    <span class="k">"3"</span>: [ <span class="c">/* ground, verify-edit, oracle-test … */</span> ]
+  }
+}</pre>
+    <p>The <code>tiers</code> list only the operation-specific prep; the engine appends
+    <code>GO &rarr; EXTERNALIZE &rarr; CHRONICLE &rarr; COORDINATE &rarr; PENDING-WORK</code> for tier&nbsp;&ge;&nbsp;2.
+    The point is that each operation is a different deterministic check tuned to its kind of work:</p>
+    <ul class="clean">
+      <li><b>code</b> &mdash; oracle is &ldquo;run it / type-check.&rdquo;</li>
+      <li><b>debug</b> &mdash; oracle is &ldquo;the reproduction goes red &rarr; green.&rdquo;</li>
+      <li><b>research</b> &mdash; oracle is &ldquo;corroborate across independent sources.&rdquo;</li>
+      <li><b>legal</b> &mdash; oracle is &ldquo;quote the statute verbatim, never from memory.&rdquo;</li>
+      <li><b>outreach</b> &mdash; ground in the recipient &rarr; load the voice &rarr; honesty-check before sending.</li>
+      <li><b>plan</b> &mdash; decompose, then premortem before committing.</li>
+      <li><b>base</b> &mdash; the default ground-first flow when nothing more specific fits.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">06</span>Why it always terminates</h2>
+    <p>A forced-turn engine that can chain operations needs to be guaranteed to stop. Two mechanisms:</p>
+    <ul class="clean">
+      <li><b>Queue-emptiness is the routing gate.</b> Routing immediately makes the queue non-empty, so
+      the same message can never be routed twice. <code>PENDING-WORK</code> is the only step that asks for
+      a new plan, and it&rsquo;s always last &mdash; so a second operation is read exactly when the queue is
+      about to empty, which is precisely when routing it is correct. No new plan &rarr; no enqueue &rarr; release.</li>
+      <li><b>A chain-depth cap (default 6).</b> Belt-and-suspenders against a pathological A&rarr;B&rarr;A loop.
+      Above the cap the engine logs <code>CHAIN-CAP</code> and serves one final GO &mdash; never a silent drop,
+      never a hang. The counter resets on every real user prompt.</li>
+    </ul>
+    <div class="note"><b>The deadlock this prevents:</b> every declare-and-wait path must yield at least a
+    GO. A tier-1 declaration, or a capped chain, still gets a single GO &mdash; otherwise the model would
+    sit waiting for a forced turn that never comes. The validator checks for exactly this class of bug,
+    deterministically, across every operation &times; tier.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">07</span>Run the demo</h2>
+    <p>No live harness needed &mdash; the handtests feed the engine synthetic Stop payloads and show the
+    queue evolving. Requirements: <code>bash</code> and <code>jq</code>.</p>
+    <pre><span class="c"># all 7 operations valid + the anti-stall invariant</span>
+bash validate-operations.sh
+
+<span class="c"># route → drain a whole flow → chain into a 2nd op → release</span>
+bash handtests/handtest-chaining.sh
+
+<span class="c"># tier-1 yields a GO (no deadlock); tier-2 keeps the full tail</span>
+bash handtests/handtest-tier1fix.sh
+
+<span class="c"># chain-depth reset on prompt; CHAIN-CAP serves a GO, not a hang</span>
+bash handtests/handtest-chaincap-reset.sh</pre>
+    <p class="dim"><code>handtest-chaining.sh</code> prints the <code>route.log</code> at the end &mdash; that
+    log is the audit surface; <code>tail&nbsp;-f</code> it in a second pane to watch the orchestration live,
+    out of the model&rsquo;s context.</p>
+  </section>
+
+  <div class="note">
+    <b>Honest framing.</b> This is a working pattern extracted from a personal Claude&nbsp;Code setup,
+    not a packaged product. It&rsquo;s small, it&rsquo;s tested, and you should read it before wiring it
+    into your own system. Everything runs on plain <code>bash</code> and <code>jq</code>.
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    Operation Router &mdash; a pattern from the Playful Sincerity Digital Core.
+    See the <a href="README.md">README</a> for install steps and the full file map.
+  </div>
+</footer>
+</body>
+</html>
