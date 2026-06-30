@@ -1,0 +1,17 @@
+{
+  "operation": "code",
+  "description": "Specialized operation for file/code work. Oracle = run it / type-check. A distinct stop-flow from base.",
+  "loadouts": ["backend-service", "frontend-build"],
+  "oracle": "test | typecheck | lint",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "verify-edit", "prompt": "VERIFY-EDIT (forced step) — confirm the code you wrote actually does what was intended: does it parse / would it run? If you can't verify, say so. Then continue." }
+    ],
+    "3": [
+      { "name": "ground", "prompt": "GROUND (forced step) — name the files/conventions you'll match and read at least one before writing. Then continue." },
+      { "name": "verify-edit", "prompt": "VERIFY-EDIT (forced step) — run it or trace it: does the change parse and produce the intended result? State the evidence (the command + its output). Then continue." },
+      { "name": "oracle-test", "prompt": "ORACLE / TEST (forced step) — name the deterministic check for this code (test, type-checker, linter). Run it if it exists; if none exists, say so and what you'd write. Then continue." }
+    ]
+  }
+}

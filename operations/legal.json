@@ -1,0 +1,16 @@
+{
+  "operation": "legal",
+  "description": "Anything resting on law/authority. Routes to a verbatim-source oracle, not a test. A different operation = a different deterministic stop-flow.",
+  "loadouts": ["governance-legal"],
+  "oracle": "quoted statute/case, verbatim from source — never memory",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "verbatim", "prompt": "VERBATIM-SOURCE (forced step) — do not rely on memory for any legal claim. Name the controlling statute/case and quote the verbatim text you're relying on (or say you must fetch it). Then continue." }
+    ],
+    "3": [
+      { "name": "verbatim", "prompt": "VERBATIM-SOURCE (forced step) — for each legal claim, quote the controlling statute/case verbatim from source; flag any claim you cannot source. Then continue." },
+      { "name": "blind-spot", "prompt": "BLIND-SPOT (forced step) — name a jurisdiction, exception, or counter-authority you might be missing. Then continue." }
+    ]
+  }
+}

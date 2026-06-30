@@ -1,0 +1,17 @@
+{
+  "operation": "research",
+  "description": "Multi-source investigation. Oracle = corroboration across independent sources. Distinct stop-flow: scope -> gather -> cross-check before the answer.",
+  "loadouts": ["planning", "research"],
+  "oracle": "corroboration across independent sources",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "sources", "prompt": "SOURCES (forced step) — name the sources you'll actually consult for this (not from memory), and note their type/credibility. Then continue." }
+    ],
+    "3": [
+      { "name": "scope", "prompt": "SCOPE (forced step) — break the question into the specific sub-questions you must answer. Then continue." },
+      { "name": "sources", "prompt": "SOURCES (forced step) — gather and name independent sources per sub-question; note recency and angle. Then continue." },
+      { "name": "cross-check", "prompt": "CROSS-CHECK / ORACLE (forced step) — where do sources agree vs conflict? Flag any claim resting on a single source. Then continue." }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "operation": "debug",
+  "description": "Fix a bug. Oracle = the reproduction itself (red->green). Distinct stop-flow: reproduce before hypothesizing, verify the fix against the repro.",
+  "loadouts": ["backend-service", "frontend-build"],
+  "oracle": "the reproduction (red -> green)",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "reproduce", "prompt": "REPRODUCE (forced step) — state the exact steps/input that trigger the bug and the observed vs expected behavior, before proposing any fix. Then continue." }
+    ],
+    "3": [
+      { "name": "reproduce", "prompt": "REPRODUCE (forced step) — establish a concrete repro (steps/input, observed vs expected). Don't fix yet. Then continue." },
+      { "name": "hypothesis", "prompt": "HYPOTHESIS (forced step) — name the most likely root cause and how you'll confirm it (not the fix yet, the diagnosis). Then continue." },
+      { "name": "verify-fix", "prompt": "VERIFY-FIX / ORACLE (forced step) — after fixing, re-run the repro: does the failing case now pass and nothing else break? State the evidence. Then continue." }
+    ]
+  }
+}

@@ -1,0 +1,4 @@
+# runtime queue/state — never committed
+/tmp/
+*.bak
+.DS_Store

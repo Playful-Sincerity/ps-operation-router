@@ -1,0 +1,19 @@
+{
+  "_comment": "The two hooks that make the router fire. Merge these into your Claude Code settings.json (~/.claude/settings.json) alongside any hooks you already have — both are additive and non-destructive. They assume you've copied the three engine scripts to $HOME/.claude/scripts/ and the 7 operation JSONs to $HOME/.claude/operations/ (see README, Install). inject-ask runs on UserPromptSubmit (the always-on routing ask). route-from-plan runs on Stop (the route+drain engine).",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/scripts/inject-ask.sh UserPromptSubmit" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "$HOME/.claude/scripts/route-from-plan.sh" }
+        ]
+      }
+    ]
+  }
+}

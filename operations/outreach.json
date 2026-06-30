@@ -1,0 +1,17 @@
+{
+  "operation": "outreach",
+  "description": "Writing a message to a person. Binds the disciplines easiest to skip in momentum: ground in the recipient, load the right voice/register, and check honesty before it goes out. Oracle = the honesty + voice check.",
+  "loadouts": ["comms"],
+  "oracle": "the honesty + voice check (no fabricated claims; register fits relationship/temperature/medium)",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "voice-load", "prompt": "VOICE-LOAD (forced step) — whose voice is this and who is it for? Name the calibration quadrant (relationship / temperature / fluency / medium) before drafting. Then continue." }
+    ],
+    "3": [
+      { "name": "ground-recipient", "prompt": "GROUND-RECIPIENT (forced step) — who is the recipient? Recall/read what you know about them and name what they care about + how they communicate, before writing a word. Then continue." },
+      { "name": "voice-load", "prompt": "VOICE-LOAD (forced step) — load the right voice and name the calibration quadrant (relationship / temperature / fluency / medium). Then continue." },
+      { "name": "honesty-check", "prompt": "HONESTY-CHECK / ORACLE (forced step) — read the draft for honesty: is every claim true and unfabricated? Is anything early-stage stated as finished? Does it represent the work and your limits accurately? Flag and fix before sending. Then continue." }
+    ]
+  }
+}

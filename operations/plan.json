@@ -1,0 +1,17 @@
+{
+  "operation": "plan",
+  "description": "Planning judgment as a flow, not a nudge: decompose the work, then premortem it before committing.",
+  "loadouts": ["planning"],
+  "oracle": "the premortem (named failure modes the plan now guards against)",
+  "tiers": {
+    "1": [],
+    "2": [
+      { "name": "decompose", "prompt": "DECOMPOSE (forced step) — break the work into its smallest useful pieces and name the order + the one piece to do first. Then continue." }
+    ],
+    "3": [
+      { "name": "ground", "prompt": "GROUND (forced step) — name the constraints, prior art, and files that bound this plan; verify at least one before planning on it. Then continue." },
+      { "name": "decompose", "prompt": "DECOMPOSE (forced step) — break the work into pieces, name dependencies, and the smallest useful first version. Then continue." },
+      { "name": "premortem", "prompt": "PREMORTEM / ORACLE (forced step) — assume this plan failed. Name the two most likely failure modes and how the plan now guards against each. Then continue." }
+    ]
+  }
+}
